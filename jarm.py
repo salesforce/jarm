@@ -35,6 +35,7 @@ parser.add_argument("-v", "--verbose", help="Verbose mode: displays the JARM res
 parser.add_argument("-V", "--version", help="Print out version and exit.", action="store_true")
 parser.add_argument("-o", "--output", help="Provide a filename to output/append results to a CSV file.", type=str)
 parser.add_argument("-j", "--json", help="Output ndjson (either to file or stdout; overrides --output defaults to CSV)", action="store_true")
+parser.add_argument("--show-port", help="Include the destination port in the output.", action="store_true")
 parser.add_argument("-P", "--proxy", help="To use a SOCKS5 proxy, provide address:port.", type=str)
 args = parser.parse_args()
 if args.version:
@@ -511,13 +512,20 @@ def main():
             else:
                 file.write(destination_host + "," + ip + "," + result)
         else:
-            file.write(destination_host + ",Failed to resolve IP," + result)
+            if args.json and args.show_port:
+                file.write('{"host":"' + destination_host + '","ip":null,"result":"' + result + '"')
+            else:
+                file.write(destination_host + ",Failed to resolve IP," + result)
+        if args.json and args.show_port:
+            file.write(',"destination_port":' + str(destination_port))
         #Verbose mode adds pre-fuzzy-hashed JARM
         if args.verbose:
             if args.json:
                 file.write(',"jarm":"' + jarm + '"')
             else:
                 file.write("," + jarm)
+        if not args.json and args.show_port:
+            file.write("," + str(destination_port))
         if args.json:
             file.write("}")
         file.write("\n")
@@ -529,6 +537,8 @@ def main():
             else:
                 print("Domain: " + destination_host)
                 print("Resolved IP: " + ip)
+                if args.show_port:
+                    print("Port: " + str(destination_port))
                 print("JARM: " + result)
         else:
             if args.json:
@@ -536,7 +546,11 @@ def main():
             else:
                 print("Domain: " + destination_host)
                 print("Resolved IP: IP failed to resolve.")
+                if args.show_port:
+                    print("Port: " + str(destination_port))
                 print("JARM: " + result)
+        if args.json and args.show_port:
+            sys.stdout.write(',"destination_port":' + str(destination_port))
         #Verbose mode adds pre-fuzzy-hashed JARM
         if args.verbose:
             if args.json:
