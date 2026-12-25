@@ -28,6 +28,8 @@ Example:
 `Resolved IP: 23.50.225.123`  
 `JARM: 2ad2ad0002ad2ad00042d42d00000069d641f34fe76acdc05c40262f8815e5`
 
+Use `--show-port` to include the scanned destination port in text, CSV, or JSON output. Existing output is unchanged without this option. Since output files are appended, use a separate CSV file when changing this option to avoid mixing row formats.
+
 To use it with Python 2 you'll need the [ipaddress](https://pypi.org/project/ipaddress/) module:
 
 `pip install -r requirements.txt`
